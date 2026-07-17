@@ -52,6 +52,46 @@
     max-width:420px;
     margin:0 auto;
   }
+  .tiers{
+    max-width:420px;
+    margin:18px auto 0;
+    padding:0 20px;
+    text-align:center;
+  }
+  .tiers-label{
+    margin:0 0 10px;
+    font-family:'Baloo 2', sans-serif;
+    font-weight:600;
+    font-size:0.95rem;
+    color:var(--text-soft);
+  }
+  .tiers-grid{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:10px;
+  }
+  .tier-item{
+    background:var(--card);
+    border-radius:14px;
+    box-shadow:var(--shadow);
+    padding:6px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:4px;
+  }
+  .tier-item img{
+    width:100%;
+    aspect-ratio:1/1;
+    object-fit:cover;
+    border-radius:10px;
+    display:block;
+  }
+  .tier-item span{
+    font-size:0.72rem;
+    font-weight:700;
+    color:var(--warm-2);
+  }
   .score-bar{
     position:sticky;
     top:0;
@@ -233,6 +273,11 @@
   <p>Prova a indovinare tutte le località in cui sono state scattate le foto! Non serve essere precisi al 100%: piccoli errori di battitura vanno bene 😉</p>
 </header>
 
+<div class="tiers">
+  <p class="tiers-label">🏅 Traguardi da sbloccare</p>
+  <div class="tiers-grid" id="tiersGrid"></div>
+</div>
+
 <div class="score-bar">
   <div class="score-pill">⭐ Punteggio: <span id="scoreValue">0</span> / <span id="scoreTotal">0</span></div>
 </div>
@@ -265,6 +310,7 @@ const LOCATIONS = [
   { file: 'assets/barcellona-2.jpg', answer: 'Barcellona' },
   { file: 'assets/barcellona.jpg', answer: 'Barcellona' },
   { file: 'assets/berlino.JPG', answer: 'Berlino' },
+  { file: 'assets/berlino-2.jpg', answer: 'Berlino' },
   { file: 'assets/bologna.jpg', answer: 'Bologna' },
   { file: 'assets/bolzano.jpg', answer: 'Bolzano' },
   { file: 'assets/cesenatico.jpg', answer: 'Cesenatico' },
@@ -281,12 +327,15 @@ const LOCATIONS = [
   { file: 'assets/milano.jpg', answer: 'Milano' },
   { file: 'assets/mirabilandia.jpg', answer: 'Mirabilandia' },
   { file: 'assets/napoli.jpg', answer: 'Napoli' },
+  { file: 'assets/nizza.jpg', answer: 'Nizza' },
   { file: 'assets/parigi.jpg', answer: 'Parigi' },
   { file: 'assets/pisa.jpg', answer: 'Pisa' },
   { file: 'assets/pompei.jpg', answer: 'Pompei' },
   { file: 'assets/portogallo.jpg', answer: 'Portogallo' },
   { file: 'assets/praga.jpg', answer: 'Praga' },
+  { file: 'assets/praga-2.jpg', answer: 'Praga' },
   { file: 'assets/rimini.jpg', answer: 'Rimini' },
+  { file: 'assets/sardegna.jpg', answer: 'Sardegna' },
   { file: 'assets/sestola.jpg', answer: 'Sestola' },
   { file: 'assets/sicilia-2.jpg', answer: 'Sicilia' },
   { file: 'assets/sicilia.jpg', answer: 'Sicilia' },
@@ -346,11 +395,31 @@ function isCorrectGuess(guess, answer){
   return levenshtein(g, a) <= 1;
 }
 
+// Le 4 soglie da mostrare sempre nella pagina principale
+const LEGEND_TIERS = [
+  { min: 1.0,  gif: 'assets/panda-1.gif' },
+  { min: 0.75, gif: 'assets/panda-2.gif' },
+  { min: 0.5,  gif: 'assets/panda-3.gif' },
+  { min: 0.25, gif: 'assets/panda-4.gif' },
+];
+
 let score = 0;
 let answeredCount = 0;
 const total = LOCATIONS.length;
 
 document.getElementById('scoreTotal').textContent = total;
+
+const tiersGrid = document.getElementById('tiersGrid');
+LEGEND_TIERS.forEach(tier => {
+  const needed = Math.max(1, Math.round(total * tier.min));
+  const item = document.createElement('div');
+  item.className = 'tier-item';
+  item.innerHTML = `
+    <img src="${tier.gif}" alt="traguardo ${needed}/${total}" loading="lazy">
+    <span>${needed}/${total}</span>
+  `;
+  tiersGrid.appendChild(item);
+});
 
 const grid = document.getElementById('grid');
 const order = shuffle(LOCATIONS);
