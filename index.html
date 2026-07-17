@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Indovina il Posto 🌍</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Baloo+2:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --warm-1:#ff9a56;
+    --warm-2:#ff6f61;
+    --warm-3:#ffb26b;
+    --cream:#fff6ec;
+    --card:#fffaf3;
+    --text:#5a3825;
+    --text-soft:#8a6a54;
+    --green:#4caf7d;
+    --green-bg:#e4f7ee;
+    --red:#e2574c;
+    --red-bg:#fde9e7;
+    --shadow: 0 8px 24px rgba(120, 60, 20, 0.12);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Quicksand', sans-serif;
+    background: linear-gradient(160deg, #ffe9d6 0%, #ffd8bf 40%, #ffc9c9 100%);
+    min-height:100vh;
+    color:var(--text);
+    padding-bottom:40px;
+  }
+  header{
+    text-align:center;
+    padding:28px 20px 18px;
+  }
+  header h1{
+    font-family:'Baloo 2', sans-serif;
+    font-size:1.7rem;
+    margin:0 0 8px;
+    background:linear-gradient(90deg, var(--warm-2), var(--warm-1));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  header p{
+    margin:0;
+    font-size:0.95rem;
+    color:var(--text-soft);
+    line-height:1.4;
+    max-width:420px;
+    margin:0 auto;
+  }
+  .score-bar{
+    position:sticky;
+    top:0;
+    z-index:10;
+    margin:16px auto 6px;
+    max-width:420px;
+    display:flex;
+    justify-content:center;
+  }
+  .score-pill{
+    background:var(--card);
+    box-shadow:var(--shadow);
+    border-radius:999px;
+    padding:10px 22px;
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    font-size:1.05rem;
+    color:var(--warm-2);
+    border:2px solid #ffe0c2;
+  }
+  .grid{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:18px;
+    max-width:460px;
+    margin:14px auto;
+    padding:0 16px;
+  }
+  @media(min-width:480px){
+    .grid{grid-template-columns:1fr 1fr;}
+  }
+  .card{
+    background:var(--card);
+    border-radius:20px;
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    border:3px solid transparent;
+    transition:border-color .25s ease, transform .2s ease, background .25s ease;
+  }
+  .card.correct{
+    border-color:var(--green);
+    background:var(--green-bg);
+  }
+  .card.wrong{
+    border-color:var(--red);
+    background:var(--red-bg);
+  }
+  .card .photo-wrap{
+    position:relative;
+    width:100%;
+    aspect-ratio: 1 / 1;
+    overflow:hidden;
+    background:#f1e2d2;
+  }
+  .card img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+  }
+  .badge{
+    position:absolute;
+    top:8px;
+    right:8px;
+    font-size:1.4rem;
+    filter:drop-shadow(0 2px 3px rgba(0,0,0,.25));
+    opacity:0;
+    transform:scale(.5);
+    transition:opacity .2s ease, transform .2s ease;
+  }
+  .card.answered .badge{opacity:1;transform:scale(1);}
+  .card-body{
+    padding:12px 12px 14px;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .card-body input[type="text"]{
+    font-family:'Quicksand', sans-serif;
+    font-size:1rem;
+    padding:10px 12px;
+    border-radius:12px;
+    border:2px solid #f1d6b8;
+    background:#fff;
+    color:var(--text);
+    outline:none;
+    transition:border-color .2s ease;
+  }
+  .card-body input[type="text"]:focus{
+    border-color:var(--warm-1);
+  }
+  .card-body input[disabled]{
+    opacity:.75;
+  }
+  .card-body button{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:600;
+    font-size:0.95rem;
+    padding:10px 12px;
+    border:none;
+    border-radius:12px;
+    background:linear-gradient(90deg, var(--warm-2), var(--warm-1));
+    color:#fff;
+    cursor:pointer;
+    transition:transform .15s ease, opacity .2s ease;
+  }
+  .card-body button:active{transform:scale(.96);}
+  .card-body button:disabled{
+    opacity:.55;
+    cursor:default;
+  }
+  .answer-reveal{
+    font-size:0.85rem;
+    color:var(--text-soft);
+    min-height:1.1em;
+  }
+  .answer-reveal b{color:var(--red);}
+
+  #result{
+    display:none;
+    max-width:420px;
+    margin:26px auto 10px;
+    padding:24px 20px;
+    text-align:center;
+    background:var(--card);
+    border-radius:22px;
+    box-shadow:var(--shadow);
+    animation:pop .4s ease;
+  }
+  #result.show{display:block;}
+  @keyframes pop{
+    from{opacity:0; transform:translateY(12px) scale(.96);}
+    to{opacity:1; transform:translateY(0) scale(1);}
+  }
+  #result h2{
+    font-family:'Baloo 2', sans-serif;
+    color:var(--warm-2);
+    margin:0 0 6px;
+    font-size:1.4rem;
+  }
+  #result p.score-final{
+    font-size:1.1rem;
+    font-weight:600;
+    margin:4px 0 16px;
+  }
+  #result img{
+    width:100%;
+    max-width:260px;
+    border-radius:16px;
+    box-shadow:0 6px 18px rgba(0,0,0,.15);
+  }
+  #result .replay{
+    display:inline-block;
+    margin-top:18px;
+    padding:10px 24px;
+    border-radius:999px;
+    background:linear-gradient(90deg, var(--warm-2), var(--warm-1));
+    color:#fff;
+    font-family:'Baloo 2', sans-serif;
+    font-weight:600;
+    text-decoration:none;
+    border:none;
+    cursor:pointer;
+    font-size:1rem;
+  }
+  footer{
+    text-align:center;
+    font-size:0.75rem;
+    color:var(--text-soft);
+    margin-top:30px;
+    opacity:.7;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Indovina il Posto 🌍📸</h1>
+  <p>Prova a indovinare tutte le località in cui sono state scattate le foto! Non serve essere precisi al 100%: piccoli errori di battitura vanno bene 😉</p>
+</header>
+
+<div class="score-bar">
+  <div class="score-pill">⭐ Punteggio: <span id="scoreValue">0</span> / <span id="scoreTotal">0</span></div>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div id="result">
+  <h2 id="resultTitle">Risultato</h2>
+  <p class="score-final" id="resultScoreText"></p>
+  <img id="resultGif" src="" alt="risultato">
+  <br>
+  <button class="replay" onclick="location.reload()">🔁 Rigioca</button>
+</div>
+
+<footer>fatto con 🧡</footer>
+
+<script>
+/* ============================================================
+   CONFIGURAZIONE LOCALITA'
+   Per aggiungere una nuova foto:
+   1. Copia il file dentro la cartella /assets (es: "milano.JPG")
+   2. Aggiungi una riga qui sotto:
+        { file: 'assets/milano.JPG', answer: 'Milano' },
+   Il nome in "answer" e' quello che l'utente deve indovinare
+   (maiuscole/minuscole e piccoli errori di battitura non contano).
+   ============================================================ */
+const LOCATIONS = [
+  { file: 'assets/aix en provence.jpg', answer: 'Aix en Provence' },
+  { file: 'assets/amsterdam.jpg', answer: 'Amsterdam' },
+  { file: 'assets/barcellona-2.jpg', answer: 'Barcellona' },
+  { file: 'assets/barcellona.jpg', answer: 'Barcellona' },
+  { file: 'assets/berlino.JPG', answer: 'Berlino' },
+  { file: 'assets/bologna.jpg', answer: 'Bologna' },
+  { file: 'assets/bolzano.jpg', answer: 'Bolzano' },
+  { file: 'assets/cesenatico.jpg', answer: 'Cesenatico' },
+  { file: 'assets/comacchio.jpg', answer: 'Comacchio' },
+  { file: 'assets/creta-2.jpg', answer: 'Creta' },
+  { file: 'assets/creta.jpg', answer: 'Creta' },
+  { file: 'assets/dresda.jpg', answer: 'Dresda' },
+  { file: 'assets/elba.jpg', answer: 'Elba' },
+  { file: 'assets/firenze.jpg', answer: 'Firenze' },
+  { file: 'assets/lazise.JPG', answer: 'Lazise' },
+  { file: 'assets/lido.jpg', answer: 'Lido' },
+  { file: 'assets/lisbona.jpg', answer: 'Lisbona' },
+  { file: 'assets/marsiglia.jpg', answer: 'Marsiglia' },
+  { file: 'assets/milano.jpg', answer: 'Milano' },
+  { file: 'assets/mirabilandia.jpg', answer: 'Mirabilandia' },
+  { file: 'assets/napoli.jpg', answer: 'Napoli' },
+  { file: 'assets/parigi.jpg', answer: 'Parigi' },
+  { file: 'assets/pisa.jpg', answer: 'Pisa' },
+  { file: 'assets/pompei.jpg', answer: 'Pompei' },
+  { file: 'assets/portogallo.jpg', answer: 'Portogallo' },
+  { file: 'assets/praga.jpg', answer: 'Praga' },
+  { file: 'assets/rimini.jpg', answer: 'Rimini' },
+  { file: 'assets/sestola.jpg', answer: 'Sestola' },
+  { file: 'assets/sicilia-2.jpg', answer: 'Sicilia' },
+  { file: 'assets/sicilia.jpg', answer: 'Sicilia' },
+  { file: 'assets/verona.jpg', answer: 'Verona' },
+];
+
+// Soglie finali (in percentuale sul totale) -> gif da mostrare
+const RESULT_TIERS = [
+  { min: 1.0,  gif: 'assets/panda-1.gif', title: 'Perfetto! 🏆' },
+  { min: 0.75, gif: 'assets/panda-2.gif', title: 'Bravissima! 🎉' },
+  { min: 0.5,  gif: 'assets/panda-3.gif', title: 'Niente male! 👍' },
+  { min: 0.25, gif: 'assets/panda-4.gif', title: 'Ci vuole allenamento! 😅' },
+  { min: 0,    gif: 'assets/panda-4.gif', title: 'Riprova! 🌱' },
+];
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function normalize(str){
+  return str
+    .toString()
+    .normalize('NFD').replace(/[̀-ͯ]/g, '') // rimuove accenti
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, ''); // rimuove spazi/punteggiatura
+}
+
+function levenshtein(a, b){
+  const m = a.length, n = b.length;
+  if(m === 0) return n;
+  if(n === 0) return m;
+  const dp = Array.from({length: m + 1}, () => new Array(n + 1).fill(0));
+  for(let i = 0; i <= m; i++) dp[i][0] = i;
+  for(let j = 0; j <= n; j++) dp[0][j] = j;
+  for(let i = 1; i <= m; i++){
+    for(let j = 1; j <= n; j++){
+      const cost = a[i-1] === b[j-1] ? 0 : 1;
+      dp[i][j] = Math.min(
+        dp[i-1][j] + 1,
+        dp[i][j-1] + 1,
+        dp[i-1][j-1] + cost
+      );
+    }
+  }
+  return dp[m][n];
+}
+
+function isCorrectGuess(guess, answer){
+  const g = normalize(guess);
+  const a = normalize(answer);
+  if(g.length === 0) return false;
+  return levenshtein(g, a) <= 1;
+}
+
+let score = 0;
+let answeredCount = 0;
+const total = LOCATIONS.length;
+
+document.getElementById('scoreTotal').textContent = total;
+
+const grid = document.getElementById('grid');
+const order = shuffle(LOCATIONS);
+
+order.forEach((loc, idx) => {
+  const card = document.createElement('div');
+  card.className = 'card';
+
+  card.innerHTML = `
+    <div class="photo-wrap">
+      <img src="${loc.file}" alt="foto misteriosa" loading="lazy">
+      <span class="badge"></span>
+    </div>
+    <div class="card-body">
+      <input type="text" placeholder="Dove è stata scattata?" autocomplete="off" autocapitalize="words" spellcheck="false">
+      <button type="button">Verifica ✅</button>
+      <div class="answer-reveal"></div>
+    </div>
+  `;
+
+  const input = card.querySelector('input');
+  const button = card.querySelector('button');
+  const badge = card.querySelector('.badge');
+  const reveal = card.querySelector('.answer-reveal');
+
+  function submitGuess(){
+    if(card.classList.contains('answered')) return;
+    const value = input.value.trim();
+    if(value.length === 0){
+      input.focus();
+      return;
+    }
+    const correct = isCorrectGuess(value, loc.answer);
+    card.classList.add('answered');
+    input.disabled = true;
+    button.disabled = true;
+
+    if(correct){
+      card.classList.add('correct');
+      badge.textContent = '✅';
+      score += 1;
+    } else {
+      card.classList.add('wrong');
+      badge.textContent = '❌';
+      reveal.innerHTML = `La risposta era: <b>${loc.answer}</b>`;
+    }
+
+    answeredCount += 1;
+    document.getElementById('scoreValue').textContent = score;
+
+    if(answeredCount === total){
+      showResult();
+    }
+  }
+
+  button.addEventListener('click', submitGuess);
+  input.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter') submitGuess();
+  });
+
+  grid.appendChild(card);
+});
+
+function showResult(){
+  const fraction = total === 0 ? 0 : score / total;
+  const tier = RESULT_TIERS.find(t => fraction >= t.min);
+  const resultEl = document.getElementById('result');
+  document.getElementById('resultTitle').textContent = tier.title;
+  document.getElementById('resultScoreText').textContent = `Hai indovinato ${score} su ${total} località`;
+  document.getElementById('resultGif').src = tier.gif;
+  resultEl.classList.add('show');
+  setTimeout(() => resultEl.scrollIntoView({behavior:'smooth', block:'start'}), 150);
+}
+</script>
+
+</body>
+</html>
